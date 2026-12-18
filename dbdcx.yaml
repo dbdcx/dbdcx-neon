@@ -1,0 +1,32 @@
+name: neon
+title: Neon
+description: >
+  Runs read-only SQL on Neon Postgres over HTTP and returns Arrow batches.
+version: 0.1.0
+logo:
+  light_theme: logo.svg
+  dark_theme: logo-dark.svg
+
+functions:
+  - name: neon
+    kind: table
+    description: >
+      Runs a SELECT statement on Neon using a PostgreSQL connection URL.
+      The host may expose the password in plans or logs. Use a restricted role.
+    parameters:
+      - name: sql
+        type: varchar
+      - name: connection_string
+        type: varchar
+
+examples:
+  - title: Query Neon
+    description: Returns three rows without reading a user table.
+    function: neon
+    statements:
+      - |
+        SELECT *
+        FROM neon(
+          'SELECT n, (n * 1.25)::numeric(8,2) AS price FROM generate_series(1, 3) AS n',
+          'postgresql://role:<password>@ep-example.eu-central-1.aws.neon.tech/neondb?sslmode=require'
+        )

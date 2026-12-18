@@ -1,0 +1,99 @@
+load("@dbdcx//bazel:defs.bzl", "clippy_test", "dbdcx_browser_test", "dbdcx_rust", "rustfmt_test")
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_test")
+
+exports_files([
+    "Cargo.lock",
+    "rustfmt.toml",
+])
+
+DEPS = [
+    "@crates//:chrono",
+    "@crates//:serde",
+    "@crates//:serde_json",
+    "@crates//:url",
+]
+
+dbdcx_rust(
+    name = "neon",
+    srcs = glob(["src/**/*.rs"]),
+    deps = DEPS,
+)
+
+# The SDK's native host lets the tests plan and execute federated calls separately.
+TEST_DEPS = [
+    "@dbdcx//packages/dbdcx-rust:dbdcx",
+    "@dbdcx//packages/dbdcx-test-core:dbdcx_test_core",
+    "@dbdcx//packages/dbdcx-test-native:dbdcx_test_native",
+]
+
+rust_test(
+    name = "query_test",
+    srcs = [
+        "tests/common.rs",
+        "tests/query.rs",
+    ],
+    crate_root = "tests/query.rs",
+    data = [":neon"],
+    env = {"NEON_WASM": "$(rootpath :neon)"},
+    deps = TEST_DEPS + ["@crates//:serde_json"],
+)
+
+# The browser tests send real cross-origin requests to a local Neon API fixture.
+rust_binary(
+    name = "server",
+    testonly = True,
+    srcs = ["tests/server.rs"],
+    crate_root = "tests/server.rs",
+    deps = ["@crates//:serde_json"],
+)
+
+dbdcx_browser_test(
+    name = "browser_test",
+    srcs = ["tests/browser.mjs"],
+    extension = ":neon",
+    server = ":server",
+)
+
+# Only run against PostgreSQL or a Neon account on request (docs/neon.md).
+rust_test(
+    name = "live_test",
+    srcs = [
+        "tests/common.rs",
+        "tests/live.rs",
+    ],
+    crate_root = "tests/live.rs",
+    data = [":neon"],
+    env = {"NEON_WASM": "$(rootpath :neon)"},
+    env_inherit = ["NEON_DATABASE_URL"],
+    tags = [
+        "external",
+        "manual",
+        "requires-network",
+    ],
+    deps = TEST_DEPS,
+)
+
+alias(
+    name = "roundtrip_test",
+    actual = ":live_test",
+    tags = ["manual"],
+)
+
+rustfmt_test(srcs = glob([
+    "src/**/*.rs",
+    "tests/**/*.rs",
+]))
+
+rust_library(
+    name = "neon_native",
+    testonly = True,
+    srcs = glob(["src/**/*.rs"]),
+    deps = DEPS + ["@dbdcx//packages/dbdcx-rust:dbdcx"],
+)
+
+clippy_test(deps = [
+    ":live_test",
+    ":neon_native",
+    ":query_test",
+    ":server",
+])
