@@ -8,7 +8,8 @@ use dbdcx::Error;
 use dbdcx::arrow_buffer::Buffer;
 use dbdcx::arrow_ipc::reader::StreamReader;
 use dbdcx::functions::{
-    Description, FederationDescription, Function, HostContext, Metadata, QualifiedName, Scheduler, Task, Unit, Worker,
+    Description, FederationDescription, Function, HostContext, Metadata, QualifiedName, RunContext, TableWork, Unit,
+    Worker,
 };
 
 pub struct Neon;
@@ -50,7 +51,7 @@ impl Function for Neon {
         Ok(description)
     }
 
-    async fn run(metadata: &Metadata, scheduler: &mut Scheduler) -> Result<(), Error> {
+    async fn run(metadata: &Metadata, scheduler: &mut RunContext) -> Result<(), Error> {
         // Hyper replaces the source plans with the projected schema for a pushed query.
         let expected = metadata
             .plan_data()
@@ -61,7 +62,12 @@ impl Function for Neon {
         let mut state = response.hand_over().to_le_bytes().to_vec();
         state.extend_from_slice(expected);
         scheduler
-            .schedule_task(Task::new(decode).constant_state(state).produces_output().max_workers(1))
+            .yield_work(
+                TableWork::new(decode)
+                    .constant_state(state)
+                    .produces_output()
+                    .max_workers(1),
+            )
             .await?;
         Ok(())
     }
