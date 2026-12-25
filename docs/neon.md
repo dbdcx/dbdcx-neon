@@ -69,7 +69,7 @@ bazel test //...            # native host, browsers, Clippy and rustfmt
 bazel run @dbdcx//bazel:rustfmt
 ```
 
-The default tests need no Neon account. [Browser tests](../tests/browser.mjs) run the component in Chromium,
+The default tests need no Neon account. [Hyper tests](../tests/hyper.mjs) run SQL on the extension in Hyper. [Browser tests](../tests/browser.mjs) run the component in Chromium,
 Firefox and WebKit against a [loopback SQL endpoint](../tests/server.rs). The SDK's browser build requires Bash
 4 or newer and a supported Playwright build for each browser. On macOS 27 the pinned SDK has no WebKit archive.
 To run the checks that need no browser, use `bazel test //:query_test //:clippy_test //:rustfmt_test`.
