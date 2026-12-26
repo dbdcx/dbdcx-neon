@@ -17,8 +17,12 @@ functions:
     parameters:
       - name: sql
         type: varchar
+        description: The query, one SELECT or WITH statement that PostgreSQL accepts inside a subquery.
       - name: connection_string
         type: varchar
+        description: >
+          The connection URL from Neon, postgres:// or postgresql://, with percent-encoded credentials. Hosts may show
+          it.
 
 examples:
   - title: Query Neon
