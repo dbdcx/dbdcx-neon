@@ -8,8 +8,7 @@ use dbdcx::Error;
 use dbdcx::arrow_buffer::Buffer;
 use dbdcx::arrow_ipc::reader::StreamReader;
 use dbdcx::functions::{
-    Description, FederationDescription, Function, HostContext, Metadata, QualifiedName, RunContext, TableWork, Unit,
-    Worker,
+    Description, FederationDescription, Function, HostContext, Metadata, QualifiedName, RunContext, Unit, Work, Worker,
 };
 
 pub struct Neon;
@@ -62,12 +61,7 @@ impl Function for Neon {
         let mut state = response.hand_over().to_le_bytes().to_vec();
         state.extend_from_slice(expected);
         scheduler
-            .yield_work(
-                TableWork::new(decode)
-                    .constant_state(state)
-                    .produces_output()
-                    .max_workers(1),
-            )
+            .yield_work(Work::new(decode).constant_state(state).produces_output().max_workers(1))
             .await?;
         Ok(())
     }
