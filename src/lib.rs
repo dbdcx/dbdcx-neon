@@ -50,18 +50,17 @@ impl Function for Neon {
         Ok(description)
     }
 
-    async fn run(metadata: &Metadata, scheduler: &mut RunContext) -> Result<(), Error> {
+    async fn run(metadata: &Metadata, cx: &mut RunContext) -> Result<(), Error> {
         // Hyper replaces the source plans with the projected schema for a pushed query.
         let expected = metadata
             .plan_data()
             .or_else(|| metadata.result_schema())
             .ok_or("missing result schema")?;
         let sql = metadata.string_argument(0)?;
-        let response = http::query(metadata, scheduler, &sql, false).await?;
+        let response = http::query(metadata, cx, &sql, false).await?;
         let mut state = response.hand_over().to_le_bytes().to_vec();
         state.extend_from_slice(expected);
-        scheduler
-            .yield_work(Work::new(decode).constant_state(state).produces_output().max_workers(1))
+        cx.yield_work(Work::new(decode).constant_state(state).produces_output().max_workers(1))
             .await?;
         Ok(())
     }
