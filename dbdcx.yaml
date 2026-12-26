@@ -2,11 +2,10 @@ name: neon
 title: Neon
 description: >
   Runs read-only SQL on Neon Postgres over HTTP and returns Arrow batches.
-version: 0.1.2
+version: 0.1.3
 logo:
   light_theme: logo/light.svg
   dark_theme: logo/dark.svg
-  monochrome: logo/monochrome.svg
 
 functions:
   - name: neon

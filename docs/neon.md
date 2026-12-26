@@ -61,6 +61,11 @@ Keep each HTTP request and response below [Neon's 64 MB limit](https://neon.com/
 
 For numeric expressions without a declared precision and scale, cast the whole expression, e.g. `(-42.125)::numeric(8,3)`. A pushed query can also obtain its decimal type from the host. The supported range is `0 <= scale <= precision <= 38` with positive precision. Cast unsupported PostgreSQL types such as arrays and intervals to text. Temporal values assume ISO output, and bytea uses PostgreSQL's hex format.
 
+## Logo
+
+The logo is [Neon's logomark](https://neon.com/brand), a trademark of Neon, and shows which service the extension queries.
+The extension is not made or endorsed by Neon.
+
 ## Build and test
 
 ```sh
